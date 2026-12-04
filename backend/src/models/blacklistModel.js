@@ -7,5 +7,5 @@ const blacklistTokenSchema = new mongoose.Schema({
     },
 }, { timestamps: true })
 
-const tokenBlacklistModel = mongoose.Model('blacklistTokens', blacklistTokenSchema)
+const tokenBlacklistModel = mongoose.model('blacklistTokens', blacklistTokenSchema)
 module.exports = tokenBlacklistModel

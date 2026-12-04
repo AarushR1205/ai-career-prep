@@ -1,14 +1,20 @@
 const express = require('express')
-const authRouter = require('./routes/authroutes')
 const cookieParser = require('cookie-parser')
+const cors = require("cors")
 
 const app = express()
 
 app.use(express.json())
 app.use(cookieParser())
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true
+}))
+
+const authRouter = require('./routes/authroutes')
+const interviewRouter = require("./routes/interviewroutes")
 
 app.use('/api/auth', authRouter)
+app.use('/api/interview', interviewRouter)
 
 module.exports = app
-
-// Timer : 1:41:40

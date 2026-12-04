@@ -42,12 +42,12 @@ async function loginUserController(req, res) {
     const { email, password } = req.body
     const user = await userModel.findOne({ email })
     if (!user) {
-        return res.status.json({
+        return res.status(400).json({
             message: "Invalid email or password"
         })
     }
 
-    const isPasswordValid = bcrypt.compare(password, user.password)
+    const isPasswordValid = await bcrypt.compare(password, user.password)
     if (!isPasswordValid) {
         return res.status(400).json({
             message: "Invalid email or password"
@@ -72,7 +72,7 @@ async function loginUserController(req, res) {
 }
 
 async function logoutUserController(req, res) {
-    const { token } = req.cookies.token
+    const token = req.cookies.token
     if (token) {
         await tokenBlacklistModel.create({ token })
     }
