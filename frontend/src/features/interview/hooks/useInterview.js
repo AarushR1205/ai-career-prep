@@ -69,6 +69,3 @@ export const useInterview = () => {
 
     return { loading, report, reports, generateReport, getReportById, getReports }
 }
-
-
-// Timer : 5:10:22
