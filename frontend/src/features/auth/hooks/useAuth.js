@@ -1,10 +1,11 @@
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { login, register, logout, getMe } from "../services/authapi"
 import { AuthContext } from "../authcontext";
 
 export const useAuth = () => {
     const context = useContext(AuthContext)
     const { user, setUser, loading, setLoading } = context
+    const [registrationError, setRegistrationError] = useState("")
     
     const handleLogin = async ({ email, password }) => {
         setLoading(true)
@@ -22,12 +23,22 @@ export const useAuth = () => {
 
     const handleRegister = async ({username, email, password})=>{
         setLoading(true)
+        setRegistrationError("")
         try {
             const data = await register({ username, email, password })
             setUser(data.user)
             return true
         } catch (err) {
             console.log(`Error : ${err}`)
+            if (err.response?.status && err.response.status < 500) {
+                setRegistrationError(
+                    err.response.data?.message || "Registration details were rejected. Please check them and try again."
+                )
+            } else if (err.response) {
+                setRegistrationError("The server could not complete registration. Please check the backend service logs.")
+            } else {
+                setRegistrationError("Could not reach the server. Please try again in a moment.")
+            }
             return false
         }
         finally {
@@ -61,5 +72,5 @@ export const useAuth = () => {
         getAndSetUser()
     }, [setLoading, setUser])
 
-    return {user, loading, handleRegister, handleLogin, handleLogout}
+    return {user, loading, registrationError, handleRegister, handleLogin, handleLogout}
 }

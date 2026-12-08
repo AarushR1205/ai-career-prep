@@ -11,7 +11,7 @@ const Register = () => {
   const [password, setPassword] = useState("")
   const navigate = useNavigate()
 
-  const {loading, handleRegister} = useAuth()
+  const {loading, registrationError, handleRegister} = useAuth()
   const handleSubmit = async (evt) => {
     evt.preventDefault();
     if (await handleRegister({ username, email, password })) {
@@ -42,6 +42,7 @@ const Register = () => {
           </div>
           <button className="button primary-button">Register</button>
         </form>
+        {registrationError && <p className="form-error" role="alert">{registrationError}</p>}
         <p>Already have an account?<Link to={"/login"}>Login</Link></p>
       </div>
     </main>
