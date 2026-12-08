@@ -1,11 +1,11 @@
-import { useContext, useEffect } from "react";
-import { AuthContext } from "../auth.context";
-import { login, register, logout, getMe } from "../services/auth.api";
+import { useContext, useEffect, useState } from "react";
+import { login, register, logout, getMe } from "../services/authapi"
+import { AuthContext } from "../authcontext";
 
 export const useAuth = () => {
     const context = useContext(AuthContext)
     const { user, setUser, loading, setLoading } = context
-
+    
     const handleLogin = async ({ email, password }) => {
         setLoading(true)
         try {
@@ -18,27 +18,25 @@ export const useAuth = () => {
         }
     }
 
-    const handleRegister = async ({ username, email, password }) => {
+    const handleRegister = async ({username, email, password})=>{
         setLoading(true)
         try {
             const data = await register({ username, email, password })
             setUser(data.user)
         } catch (err) {
             console.log(`Error : ${err}`)
-        } finally {
+        }
+        finally {
             setLoading(false)
         }
     }
 
     const handleLogout = async () => {
-        setLoading(true)
         try {
-            const data = await logout()
+            await logout()
             setUser(null)
         } catch (err) {
             console.log(`Error : ${err}`)
-        } finally {
-            setLoading(false)
         }
     }
 
@@ -47,9 +45,9 @@ export const useAuth = () => {
             try {
                 const data = await getMe()
                 setUser(data.user)
-            } catch (err) { 
+            } catch (err) {
                 console.log(`Error : ${err}`)
-            } 
+            }
             finally {
                 setLoading(false)
             }
@@ -57,5 +55,5 @@ export const useAuth = () => {
         getAndSetUser()
     }, [setLoading, setUser])
 
-    return { user, loading, handleRegister, handleLogin, handleLogout }
+    return {user, loading, handleRegister, handleLogin, handleLogout }
 }
