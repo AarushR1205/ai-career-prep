@@ -12,16 +12,17 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    handleLogin({ email, password })
-    navigate('/')
+    if (await handleLogin({ email, password })) {
+      navigate('/')
+    }
   }
 
   if (loading) {
-    return (<main><h1>Loading......</h1></main>)
+    return (<main className="auth-page auth-page--loading"><h1>Loading......</h1></main>)
   }
   
   return (
-    <main>
+    <main className="auth-page">
       <div className="form-container">
         <h1>Login</h1>
         <form onSubmit={handleSubmit}>

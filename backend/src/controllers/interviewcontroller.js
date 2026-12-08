@@ -1,25 +1,30 @@
 const pdfParse = require("pdf-parse")
-const generateInterviewReport = require("../services/aiservice")
-const InterviewReportModel = require("../models/interviewReportmodel")
+const { generateInterviewReport } = require("../services/aiservice")
+const interviewReportModel = require("../models/interviewReportmodel")
 
 async function generateInterviewReportController(req, res) {
-    if (!req.file) {
-        return res.status(400).json({ message: "Resume PDF is required." })
+    const { selfDescription, jobDescription } = req.body ?? {}
+    if (typeof jobDescription !== "string" || !jobDescription.trim()) {
+        return res.status(400).json({ message: "Job description is required." })
     }
 
-    const resumeContent = await pdfParse(req.file.buffer)
-    const { selfDescription, jobDescription } = req.body
+    if (!req.file && (typeof selfDescription !== "string" || !selfDescription.trim())) {
+        return res.status(400).json({ message: "A resume PDF or self-description is required." })
+    }
+
+    const resumeContent = req.file ? await pdfParse(req.file.buffer) : { text: "" }
 
     const interviewReportByAi = await generateInterviewReport({
         resume: resumeContent.text,
         selfDescription,
         jobDescription
     })
-    const interviewReport = await InterviewReportModel.create({
+    const interviewReport = await interviewReportModel.create({
         user: req.user.id,
         resume: resumeContent.text,
         selfDescription,
         jobDescription,
+        title: req.body.title,
         ...interviewReportByAi
     })
 
@@ -29,6 +34,33 @@ async function generateInterviewReportController(req, res) {
     })
 }
 
-module.exports = { generateInterviewReportController }
+async function getInterviewReportByIdController(req,res) {
+    const {interviewId} = req.params
+    const interviewReport = await interviewReportModel.findOne({_id: interviewId, user: req.user.id})
 
-// Timer : 4:00:56
+    if (!interviewReport){
+        return res.status(404).json({
+            message: "Interview Report not found"
+        })
+    }
+
+    res.status(200).json({
+        message: "Interview report fetched successfully.",
+        interviewReport
+    })
+}
+
+async function getAllInterviewReportsController(req,res) {
+    const interviewReports = await interviewReportModel.find({user: req.user.id}).sort({createdAt: -1}).select("-resume -selfDescription -jobDescription -__v -technicalQuestions -behavioralQuestions -skillGaps -preparationPlan")
+    res.status(200).json({
+        message: "Interview reports fetched successfully.",
+        interviewReports
+    })
+}
+
+
+module.exports = {
+    generateInterviewReportController,
+    getInterviewReportByIdController,
+    getAllInterviewReportsController
+}

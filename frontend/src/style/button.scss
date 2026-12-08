@@ -3,12 +3,29 @@
     outline: none;
     padding-inline: 1.5rem;
     padding-block: 0.75rem;
-    border-radius: 1rem;
+    border-radius: 0.9rem;
     cursor: pointer;
-    transition: all 0.3s ease-in-out;
+    font-weight: 650;
+    transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
 
     &.primary-button {
-            background-color: crimson;
-            color: whitesmoke;
+        color: #171126;
+        background: linear-gradient(115deg, #d2baff, #ff9bd6);
+        box-shadow: 0 8px 26px rgba(182, 156, 255, 0.2);
+
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(182, 156, 255, 0.32);
         }
+
+        &:active {
+            transform: translateY(0);
+        }
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+            transform: none;
+        }
+    }
 }

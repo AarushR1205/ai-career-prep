@@ -11,8 +11,10 @@ export const useAuth = () => {
         try {
             const data = await login({ email, password })
             setUser(data.user)
+            return true
         } catch (err) {
-            // 
+            console.log(`Error : ${err}`)
+            return false
         } finally {
             setLoading(false)
         }
@@ -23,34 +25,41 @@ export const useAuth = () => {
         try {
             const data = await register({ username, email, password })
             setUser(data.user)
+            return true
         } catch (err) {
-            // 
-        } finally {
+            console.log(`Error : ${err}`)
+            return false
+        }
+        finally {
             setLoading(false)
         }
     }
 
     const handleLogout = async () => {
-        setLoading(true)
         try {
-            const data = await logout()
+            await logout()
             setUser(null)
+            return true
         } catch (err) {
-            // 
-        } finally {
-            setLoading(false) 
+            console.log(`Error : ${err}`)
+            return false
         }
     }
 
     useEffect(() => {
-            const getAndSetUser = async () => {
+        const getAndSetUser = async () => {
+            try {
                 const data = await getMe()
                 setUser(data.user)
-                setLoading(false
-                )
+            } catch (err) {
+                console.log(`Error : ${err}`)
             }
-            getAndSetUser()
-        })
+            finally {
+                setLoading(false)
+            }
+        }
+        getAndSetUser()
+    }, [setLoading, setUser])
 
     return {user, loading, handleRegister, handleLogin, handleLogout}
 }
