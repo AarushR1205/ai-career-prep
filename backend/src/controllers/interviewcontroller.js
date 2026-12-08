@@ -1,8 +1,8 @@
 const pdfParse = require("pdf-parse")
 const { generateInterviewReport } = require("../services/aiservice")
-const interviewReportModel = require("../models/interviewReport.model")
+const interviewReportModel = require("../models/interviewReportmodel")
 
-async function generateInterViewReportController(req, res) {
+async function generateInterviewReportController(req, res) {
     const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText()
     const { selfDescription, jobDescription } = req.body
 
@@ -49,4 +49,4 @@ async function getAllInterviewReportsController(req, res) {
     })
 }
 
-module.exports = { generateInterViewReportController, getInterviewReportByIdController, getAllInterviewReportsController, generateResumePdfController }
+module.exports = { generateInterviewReportController, getInterviewReportByIdController, getAllInterviewReportsController }
