@@ -3,49 +3,19 @@ const { generateInterviewReport } = require("../services/aiservice")
 const interviewReportModel = require("../models/interviewReportmodel")
 
 async function generateInterviewReportController(req, res) {
+    const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText()
     const { selfDescription, jobDescription } = req.body
-    const profileDescription = typeof selfDescription === "string" ? selfDescription.trim() : ""
-
-    if (typeof jobDescription !== "string" || !jobDescription.trim()) {
-        return res.status(400).json({
-            message: "Please provide a job description."
-        })
-    }
-
-    if (!req.file && !profileDescription) {
-        return res.status(400).json({
-            message: "Upload a resume or provide a self-description."
-        })
-    }
-
-    let resume = ""
-    if (req.file) {
-        try {
-            const resumeContent = await pdfParse(req.file.buffer)
-            resume = resumeContent.text.trim()
-        } catch {
-            return res.status(400).json({
-                message: "The uploaded file could not be read. Please upload a valid PDF."
-            })
-        }
-    }
-
-    if (!resume && !profileDescription) {
-        return res.status(400).json({
-            message: "No text could be extracted from the resume. Provide a self-description or upload a text-based PDF."
-        })
-    }
 
     const interViewReportByAi = await generateInterviewReport({
-        resume,
-        selfDescription: profileDescription,
+        resume: resumeContent.text,
+        selfDescription,
         jobDescription
     })
 
     const interviewReport = await interviewReportModel.create({
         user: req.user.id,
-        resume,
-        selfDescription: profileDescription,
+        resume: resumeContent.text,
+        selfDescription,
         jobDescription,
         ...interViewReportByAi
     })

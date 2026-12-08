@@ -8,7 +8,6 @@ const Home = () => {
     const { loading, generateReport, reports } = useInterview()
     const [ jobDescription, setJobDescription ] = useState("")
     const [ selfDescription, setSelfDescription ] = useState("")
-    const [ generationError, setGenerationError ] = useState("")
     const [ logoutError, setLogoutError ] = useState("")
     const [ logoutPending, setLogoutPending ] = useState(false)
     const resumeInputRef = useRef()
@@ -27,29 +26,8 @@ const Home = () => {
 
     const handleGenerateReport = async () => {
         const resumeFile = resumeInputRef.current.files[ 0 ]
-        setGenerationError("")
-
-        if (!jobDescription.trim()) {
-            setGenerationError("Please enter the job description.")
-            return
-        }
-
-        if (!resumeFile && !selfDescription.trim()) {
-            setGenerationError("Upload a resume or provide a self-description.")
-            return
-        }
-
-        try {
-            const data = await generateReport({ jobDescription, selfDescription, resumeFile })
-            if (!data?._id) {
-                throw new Error("The report was not returned by the server.")
-            }
-            navigate(`/interview/${data._id}`)
-        } catch (error) {
-            setGenerationError(
-                error?.response?.data?.message || error?.message || "Unable to generate the interview report. Please try again."
-            )
-        }
+        const data = await generateReport({ jobDescription, selfDescription, resumeFile })
+        navigate(`/interview/${data._id}`)
     }
 
     if (loading) {
@@ -80,7 +58,6 @@ const Home = () => {
                 <p>Let our AI analyze the job requirements and your unique profile to build a winning strategy.</p>
                 {logoutError && <p className='logout-error' role='alert'>{logoutError}</p>}
             </header>
-            {generationError && <p className='generation-error' role='alert'>{generationError}</p>}
 
             {/* Main Card */}
             <div className='interview-card'>

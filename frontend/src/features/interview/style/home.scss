@@ -320,13 +320,6 @@ $font-stack: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, s
     }
 }
 
-.generation-error {
-    width: 100%;
-    max-width: 900px;
-    color: $badge-required;
-    text-align: center;
-}
-
 .recent-reports {
     display: flex;
     flex-direction: column;
