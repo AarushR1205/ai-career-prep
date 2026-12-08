@@ -86,6 +86,7 @@ Create `backend/.env`:
 MONGO_URI=mongodb+srv://<username>:<password>@<cluster>/<database>
 JWT_SECRET=replace-with-a-long-random-secret
 GROQ_API_KEY=replace-with-your-groq-api-key
+FRONTEND_URL=http://localhost:5173
 ```
 
 Keep credentials private. Do not commit `.env` files or expose the Groq API key in frontend code.
@@ -93,10 +94,10 @@ Keep credentials private. Do not commit `.env` files or expose the Groq API key 
 ```sh
 cd backend
 npm ci
-node server.js
+npm start
 ```
 
-The API listens on `http://localhost:3000`.
+The API listens on `http://localhost:3000` locally and exposes `GET /health`.
 
 ### 2. Configure and start the frontend
 
@@ -140,4 +141,59 @@ Run each command from its project directory.
 
 ## Deployment status
 
-The checked-in configuration is set up for local development: frontend API clients use `http://localhost:3000`, backend CORS allows `http://localhost:5173`, and the backend listens on port `3000`. Before deploying frontend and backend on separate public origins (for example, on Render), configure the API URL, allowed CORS origin, production cookie settings, and hosting-platform port. Do not deploy with the local URLs unchanged.
+The app can be deployed to Render as two services: a Node.js Web Service for the API and a Static Site for the React frontend. Create a MongoDB database that is reachable from Render before deploying.
+
+### Deploy the backend Web Service
+
+Create a Web Service connected to this repository with:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `backend` |
+| Build Command | `npm ci` |
+| Start Command | `npm start` |
+| Health Check Path | `/health` |
+
+Add these environment variables to the backend service:
+
+| Variable | Value |
+| --- | --- |
+| `MONGO_URI` | Production MongoDB connection string |
+| `JWT_SECRET` | A strong, unique secret used to sign authentication tokens |
+| `GROQ_API_KEY` | Groq API key |
+| `FRONTEND_URL` | Exact HTTPS origin of the frontend Static Site; set after creating it |
+| `NODE_ENV` | `production` |
+
+Render provides the `PORT` value. The backend reads it, binds to `0.0.0.0`, and waits for MongoDB to connect before accepting requests. If using MongoDB Atlas, configure its network access list to allow connections from your Render service.
+
+### Deploy the frontend Static Site
+
+Create a Static Site from the same repository with:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `frontend` |
+| Build Command | `npm ci && npm run build` |
+| Publish Directory | `dist` |
+
+Set this environment variable for the Static Site build:
+
+| Variable | Value |
+| --- | --- |
+| `VITE_API_URL` | Backend Web Service URL, such as `https://your-api.onrender.com` |
+
+In the Static Site's **Redirects/Rewrites** settings, add a rewrite so direct navigation to React Router pages works:
+
+| Source | Destination | Action |
+| --- | --- | --- |
+| `/*` | `/index.html` | Rewrite |
+
+### Connect and verify
+
+1. Copy the Static Site's HTTPS URL into the backend's `FRONTEND_URL` setting (origin only, without a trailing slash), then redeploy the backend.
+2. Deploy or redeploy the Static Site after setting `VITE_API_URL`; Vite embeds this value at build time.
+3. Visit `https://your-api.onrender.com/health` and confirm it returns `{"status":"ok"}`.
+4. Register, sign in, generate a report, open a saved report, and test logout.
+5. Open a report URL directly in a new tab to verify the rewrite.
+
+The backend enables credentialed CORS for `FRONTEND_URL`. In production, the authentication cookie is HTTP-only, secure, and configured for cross-site HTTPS requests. Keep the frontend and backend URLs on HTTPS.
