@@ -11,8 +11,12 @@ app.use(cors({
     credentials: true
 }))
 
-const authRouter = require("./routes/auth.routes")
-const interviewRouter = require("./routes/interview.routes")
+app.get("/health", (_req, res) => {
+    res.status(200).json({ status: "ok" })
+})
+
+const authRouter = require("./routes/authroutes")
+const interviewRouter = require("./routes/interviewroutes")
 
 app.use("/api/auth", authRouter)
 app.use("/api/interview", interviewRouter)
