@@ -56,7 +56,6 @@ async function generateInterviewReport({ resume, selfDescription, jobDescription
     if (!content) {
         throw new Error("Groq returned an empty interview report.")
     }
-
     return interviewReportSchema.parse(JSON.parse(content))
 }
 
