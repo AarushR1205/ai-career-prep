@@ -10,7 +10,6 @@ const Home = () => {
     const [ selfDescription, setSelfDescription ] = useState("")
     const [ resumeFile, setResumeFile ] = useState(null)
     const [ generationError, setGenerationError ] = useState("")
-    const [ isGenerating, setIsGenerating ] = useState(false)
     const [ logoutError, setLogoutError ] = useState("")
     const [ logoutPending, setLogoutPending ] = useState(false)
 
@@ -39,7 +38,6 @@ const Home = () => {
             return
         }
 
-        setIsGenerating(true)
         try {
             const data = await generateReport({ jobDescription, selfDescription, resumeFile })
             if (!data?._id) {
@@ -50,17 +48,7 @@ const Home = () => {
             setGenerationError(
                 error?.response?.data?.message || error?.message || "Unable to generate the interview report. Please try again."
             )
-        } finally {
-            setIsGenerating(false)
         }
-    }
-
-    if (isGenerating) {
-        return (
-            <main className='generation-loading' role='status' aria-live='polite'>
-                <h1>Interview Report Generating...</h1>
-            </main>
-        )
     }
 
     if (loading) {
