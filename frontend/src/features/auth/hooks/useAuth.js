@@ -11,6 +11,7 @@ export const useAuth = () => {
         try {
             const data = await login({ email, password })
             setUser(data.user)
+            return true
         } catch (err) {
             console.log(`Error : ${err}`)
         } finally {

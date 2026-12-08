@@ -1,8 +1,10 @@
-import axios from "axios";
+import axios from "axios"
 
 const api = axios.create({
     baseURL: "https://ai-career-prep-backend-mtb6.onrender.com",
     withCredentials: true,
+    sameSite: "none",
+    secure: true
 })
 
 export const generateInterviewReport = async ({ jobDescription, selfDescription, resumeFile}) => {

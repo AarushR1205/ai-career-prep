@@ -2,7 +2,9 @@ import axios from "axios"
 
 const api = axios.create({
     baseURL: "https://ai-career-prep-backend-mtb6.onrender.com",
-    withCredentials: true
+    withCredentials: true,
+    sameSite: "none",
+    secure: true
 })
 
 export async function register({ username, email, password }) {
