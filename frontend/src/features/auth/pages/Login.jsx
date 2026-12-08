@@ -5,7 +5,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useState } from 'react';
 
 const Login = () => {
-  const { loading, handleLogin } = useAuth()
+  const { loading, loginError, handleLogin } = useAuth()
   const navigate = useNavigate()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -36,6 +36,7 @@ const Login = () => {
           </div>
           <button className="button primary-button">Login</button>
         </form>
+        {loginError && <p className="form-error" role="alert">{loginError}</p>}
         <p>Don't have an account?<Link to={"/register"}>Register</Link></p>
       </div>
     </main>
